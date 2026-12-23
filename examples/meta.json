@@ -1,0 +1,13 @@
+{
+  "title": "Drop legacy sessions and rotate token validation",
+  "author": "ajay",
+  "labels": [
+    "database",
+    "security"
+  ],
+  "commits": [
+    "feat!: drop legacy session table",
+    "fix: rotate session validation",
+    "chore: bump example.com/lib to v2"
+  ]
+}

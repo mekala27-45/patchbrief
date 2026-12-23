@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>patchbrief live demo</title>
+<style>
+  :root{
+    --ink:#17142b; --muted:#5b5670; --card:#ffffff; --line:#e7e3f5;
+    --violet:#6d28d9; --indigo:#312e81; --coral:#f43f5e; --mint:#0d9488; --amber:#d97706;
+    --shadow:0 18px 45px rgba(49,46,129,.16);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f6f4fc;line-height:1.55}
+  a{color:var(--violet)}
+  :focus-visible{outline:3px solid var(--coral);outline-offset:2px;border-radius:6px}
+  .hero{position:relative;overflow:hidden;color:#fff;padding:3.2rem 1.25rem 5.2rem;
+    background:linear-gradient(120deg,#1e1b4b,#6d28d9 45%,#be185d 80%,#f97316);
+    background-size:200% 200%;animation:drift 14s ease-in-out infinite alternate}
+  @keyframes drift{from{background-position:0% 40%}to{background-position:100% 60%}}
+  .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.35}
+  .hero::before{width:340px;height:340px;background:#22d3ee;top:-150px;right:-80px}
+  .hero::after{width:260px;height:260px;background:#facc15;bottom:-150px;left:-60px}
+  .wrap{max-width:68rem;margin:0 auto;position:relative;z-index:1}
+  .eyebrow{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);
+    padding:.25rem .8rem;border-radius:999px;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase}
+  h1{font-size:clamp(2.4rem,7vw,4rem);margin:.7rem 0 .4rem;letter-spacing:-.02em}
+  .tagline{font-size:clamp(1.05rem,2.6vw,1.35rem);max-width:44rem;margin:0;color:#f3efff}
+  .badges{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}
+  .badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:.3rem .85rem;font-size:.88rem}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin:-3.4rem auto 0;padding:0 1.25rem;max-width:68rem;position:relative;z-index:2}
+  .stat{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:1.1rem 1.2rem;border-top:5px solid var(--violet)}
+  .stat:nth-child(2){border-top-color:var(--mint)} .stat:nth-child(3){border-top-color:var(--coral)} .stat:nth-child(4){border-top-color:var(--amber)}
+  .stat b{display:block;font-size:1.9rem;line-height:1.1}
+  .stat span{color:var(--muted);font-size:.92rem}
+  main{max-width:68rem;margin:0 auto;padding:1.6rem 1.25rem 3rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 28px rgba(49,46,129,.08);padding:1.4rem;margin-bottom:1.3rem;transition:transform .18s ease,box-shadow .18s ease}
+  .card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  h2{margin:.1rem 0 .9rem;font-size:1.35rem}
+  .presets{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
+  button{font:inherit;cursor:pointer;border-radius:999px;border:2px solid var(--violet);background:#fff;color:var(--violet);padding:.5rem 1.15rem;font-weight:600;transition:all .15s ease}
+  button:hover{background:#ede9fe}
+  button[aria-pressed="true"]{background:linear-gradient(90deg,var(--indigo),var(--violet));color:#fff;border-color:transparent}
+  button.primary{background:linear-gradient(90deg,var(--violet),var(--coral));color:#fff;border-color:transparent}
+  .verdict{display:flex;flex-wrap:wrap;gap:1.4rem;align-items:center}
+  .ring{flex:0 0 auto}
+  .ring text{font-weight:700;fill:var(--ink)}
+  .headline{font-size:1.08rem;margin:.2rem 0}
+  .muted{color:var(--muted)}
+  .file{border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem;margin-bottom:.7rem}
+  .file-head{display:flex;flex-wrap:wrap;gap:.5rem;align-items:baseline;justify-content:space-between}
+  .path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.94rem;word-break:break-all}
+  .pill{display:inline-block;border-radius:999px;padding:.12rem .65rem;font-size:.78rem;font-weight:700;letter-spacing:.03em}
+  .area{background:#ede9fe;color:var(--indigo)} .status{background:#ecfeff;color:#155e75}
+  .bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#f1eefc;margin-top:.55rem}
+  .bar .add{background:var(--mint);transition:width .6s ease} .bar .del{background:var(--coral);transition:width .6s ease}
+  .counts{font-size:.88rem;color:var(--muted)}
+  .signal{display:flex;gap:.7rem;align-items:flex-start;padding:.55rem 0;border-bottom:1px dashed var(--line)}
+  .signal:last-child{border-bottom:none}
+  .sev{flex:0 0 auto;color:#fff}
+  .sev-critical{background:#b91c1c}.sev-high{background:#ea580c}.sev-medium{background:var(--amber)}.sev-low{background:var(--mint)}
+  .signal code{font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+  .chips{display:flex;flex-wrap:wrap;gap:.55rem}
+  .chip{background:#f5f3ff;border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem}
+  .chip b{color:var(--violet)}
+  textarea{width:100%;min-height:150px;border:2px solid var(--line);border-radius:14px;padding:.9rem;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;resize:vertical}
+  textarea:focus{border-color:var(--violet);outline:none;box-shadow:0 0 0 3px #ddd6fe}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.3rem}
+  .grid .card{margin-bottom:0}
+  ul{margin:.3rem 0;padding-left:1.2rem}
+  footer{text-align:center;color:var(--muted);padding:0 1.25rem 2.6rem}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media (prefers-reduced-motion:reduce){
+    .hero{animation:none} .card,.bar .add,.bar .del,button{transition:none}
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Pull request summariser</span>
+    <h1>patchbrief</h1>
+    <p class="tagline">Paste a unified diff and get the brief a reviewer actually needs: what changed, where the risk sits, who should review it, and whether tests came along.</p>
+    <div class="badges">
+      <span class="badge">Go, standard library only</span>
+      <span class="badge">Risk scoring with evidence</span>
+      <span class="badge">CODEOWNERS routing</span>
+      <span class="badge">Test evidence check</span>
+    </div>
+  </div>
+</header>
+
+<section class="stats" aria-label="Summary statistics">
+  <div class="stat"><b id="stat-files">5</b><span>files changed</span></div>
+  <div class="stat"><b id="stat-lines">+12 / -6</b><span>lines added and removed</span></div>
+  <div class="stat"><b id="stat-risk">100</b><span>risk score of 100</span></div>
+  <div class="stat"><b id="stat-signals">12</b><span>risk signals raised</span></div>
+</section>
+
+<main>
+  <section class="card" aria-labelledby="demo-h">
+    <h2 id="demo-h">Try a sample change</h2>
+    <div class="presets" role="group" aria-label="Sample changes">
+      <button type="button" data-preset="risky" aria-pressed="true">Risky migration</button>
+      <button type="button" data-preset="clean" aria-pressed="false">Clean feature</button>
+      <button type="button" data-preset="rename" aria-pressed="false">Rename and binary</button>
+    </div>
+    <div class="verdict">
+      <svg class="ring" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Risk score ring">
+        <circle cx="64" cy="64" r="54" fill="none" stroke="#ede9fe" stroke-width="13"></circle>
+        <circle id="ring-arc" cx="64" cy="64" r="54" fill="none" stroke="#b91c1c" stroke-width="13"
+          stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="0" transform="rotate(-90 64 64)"></circle>
+        <text id="ring-num" x="64" y="62" text-anchor="middle" font-size="30">100</text>
+        <text id="ring-grade" x="64" y="84" text-anchor="middle" font-size="13">critical</text>
+      </svg>
+      <div>
+        <p class="headline" id="headline"></p>
+        <p class="muted" id="verdict"></p>
+        <p class="muted" id="areas"></p>
+      </div>
+    </div>
+    <p class="sr" aria-live="polite" id="live-note"></p>
+  </section>
+
+  <section class="card" aria-labelledby="files-h">
+    <h2 id="files-h">Files by area</h2>
+    <div id="files"></div>
+  </section>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="signals-h">
+      <h2 id="signals-h">Risk signals</h2>
+      <div id="signals"></div>
+    </section>
+    <section class="card" aria-labelledby="review-h">
+      <h2 id="review-h">Reviewers and test evidence</h2>
+      <div class="chips" id="reviewers"></div>
+      <p id="tests" class="muted"></p>
+      <h2 style="margin-top:1.2rem">Changelog</h2>
+      <div id="changelog"></div>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="paste-h" style="margin-top:1.3rem">
+    <h2 id="paste-h">Summarize your own diff</h2>
+    <p class="muted">Paste unified diff text below. The quick check runs in your browser and flags the same headline patterns the command line tool scores in full.</p>
+    <label class="sr" for="diff-input">Unified diff text</label>
+    <textarea id="diff-input" spellcheck="false" placeholder="diff --git a/app.go b/app.go&#10;--- a/app.go&#10;+++ b/app.go&#10;@@ -1 +1,2 @@&#10; package app&#10;+// new line"></textarea>
+    <p><button type="button" class="primary" id="analyze">Analyze diff</button></p>
+    <p id="paste-result" aria-live="polite" class="muted"></p>
+  </section>
+
+  <section class="card" aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <ul>
+      <li>Strict unified diff parser: renames, copies, mode changes, binary files, quoted paths, and hunk count checks. Malformed input is refused with every problem listed.</li>
+      <li>Area classification and risk signals for security, migrations, config, public API breaks, dependencies, and CI, each with file and line evidence. Secret values are never copied into a report.</li>
+      <li>CODEOWNERS routing with last match wins, plus test evidence mapping from source files to their expected test files.</li>
+      <li>Markdown, HTML, and JSON reports from one summary, plus a strict mode exit code for pipelines.</li>
+    </ul>
+    <p class="muted">Run it locally: <code>go run ./cmd/patchbrief demo</code> or <code>go run ./cmd/patchbrief summarize --in change.diff --owners CODEOWNERS</code></p>
+  </section>
+</main>
+
+<footer>
+  <p>patchbrief by Ajay Mekala. Source: <a href="https://github.com/mekala27-45/patchbrief">github.com/mekala27-45/patchbrief</a></p>
+</footer>
+
+<script>
+"use strict";
+var PRESETS = {
+  risky: {
+    files: 5, additions: 12, deletions: 6, risk: 100, grade: "critical", color: "#b91c1c",
+    headline: "5 file(s) changed, +12/-6 lines; mainly security, migration and api; risk 100 of 100 (critical); top signal: broad-permission in .github/workflows/ci.yml; no test evidence included.",
+    verdict: "Verdict: block until the critical signals are addressed.",
+    areas: "Areas: api 1, ci 1, dependencies 1, migration 1, security 1",
+    fileRows: [
+      ["db/migrations/0042_drop_legacy.sql","added","migration",3,0,66],
+      ["internal/auth/session.go","modified","security",5,3,75],
+      ["api/routes.go","modified","api",1,1,18],
+      [".github/workflows/ci.yml","modified","ci",2,1,39],
+      ["go.mod","modified","dependencies",1,1,9]
+    ],
+    signals: [
+      ["critical","broad-permission",".github/workflows/ci.yml:8","added line grants broad permission"],
+      ["critical","destructive-sql","db/migrations/0042_drop_legacy.sql:1","added line contains destructive SQL"],
+      ["critical","hardcoded-secret","internal/auth/session.go:7","literal value on a secret-like name; value withheld"],
+      ["high","api-breaking","internal/auth/session.go","exported declaration removed: func ValidateToken"],
+      ["high","missing-tests","internal/auth/session.go","2 source files changed with no test file in the diff"],
+      ["high","weak-crypto","internal/auth/session.go:4","weak or non cryptographic primitive added"],
+      ["high","route-removed","api/routes.go","route registration removed"],
+      ["medium","ci-change",".github/workflows/ci.yml","CI workflow changed"],
+      ["medium","dependency","go.mod","dependency manifest changed"]
+    ],
+    reviewers: [["@data-team",1],["@security-team",1],["@api-team",1],["@platform-team",1],["@ajay",1]],
+    tests: "No test files changed. Source files without their own test file: api/routes.go, internal/auth/session.go.",
+    changelog: [["Breaking",["drop legacy session table"]],["Fixed",["rotate session validation"]],["Changed",["bump example.com/lib to v2"]]]
+  },
+  clean: {
+    files: 2, additions: 17, deletions: 0, risk: 0, grade: "low", color: "#0d9488",
+    headline: "2 file(s) changed, +17/-0 lines; mainly source and tests; risk 0 of 100 (low); 1 test file(s) included.",
+    verdict: "Verdict: low risk; a normal review pass is enough.",
+    areas: "Areas: source 1, tests 1",
+    fileRows: [
+      ["internal/billing/invoice.go","modified","source",8,0,0],
+      ["internal/billing/invoice_test.go","added","tests",9,0,0]
+    ],
+    signals: [],
+    reviewers: [["@ajay",2]],
+    tests: "Test files changed: internal/billing/invoice_test.go. Tests added: TestTotal.",
+    changelog: [["Added",["add invoice total helper"]],["Changed",["cover invoice total"]]]
+  },
+  rename: {
+    files: 3, additions: 2, deletions: 2, risk: 13, grade: "low", color: "#0d9488",
+    headline: "3 file(s) changed, +2/-2 lines; mainly config, data and docs; risk 13 of 100 (low); top signal: binary in assets/logo.png.",
+    verdict: "Verdict: low risk; a normal review pass is enough.",
+    areas: "Areas: config 1, data 1, docs 1",
+    fileRows: [
+      ["docs/guide.md -> docs/handbook.md","renamed","docs",1,1,0],
+      ["assets/logo.png (binary)","modified","data",0,0,9],
+      ["config/app.yaml","modified","config",1,1,4]
+    ],
+    signals: [
+      ["medium","binary","assets/logo.png","binary file changed; content cannot be reviewed in the diff"],
+      ["low","config","config/app.yaml","configuration file changed"]
+    ],
+    reviewers: [["@docs-team",1],["@ajay",2]],
+    tests: "No test files changed, and no source file owes one in this change.",
+    changelog: [["Changed",["rename docs/guide.md to docs/handbook.md"]]]
+  }
+};
+
+function el(tag, cls, text) {
+  var node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function render(name) {
+  var p = PRESETS[name];
+  document.getElementById("stat-files").textContent = p.files;
+  document.getElementById("stat-lines").textContent = "+" + p.additions + " / -" + p.deletions;
+  document.getElementById("stat-risk").textContent = p.risk;
+  document.getElementById("stat-signals").textContent = p.signals.length;
+  document.getElementById("headline").textContent = p.headline;
+  document.getElementById("verdict").textContent = p.verdict;
+  document.getElementById("areas").textContent = p.areas;
+  document.getElementById("ring-num").textContent = p.risk;
+  document.getElementById("ring-grade").textContent = p.grade;
+  var arc = document.getElementById("ring-arc");
+  arc.setAttribute("stroke", p.color);
+  arc.setAttribute("stroke-dashoffset", String(339.3 * (1 - p.risk / 100)));
+  document.getElementById("live-note").textContent = "Showing the " + name + " sample. " + p.verdict;
+
+  var filesBox = document.getElementById("files");
+  filesBox.textContent = "";
+  var maxLines = 1;
+  p.fileRows.forEach(function (r) { maxLines = Math.max(maxLines, r[3] + r[4]); });
+  p.fileRows.forEach(function (r) {
+    var box = el("div", "file");
+    var head = el("div", "file-head");
+    head.appendChild(el("span", "path", r[0]));
+    var tags = el("span");
+    tags.appendChild(el("span", "pill status", r[1]));
+    tags.appendChild(document.createTextNode(" "));
+    tags.appendChild(el("span", "pill area", r[2]));
+    head.appendChild(tags);
+    box.appendChild(head);
+    var bar = el("div", "bar");
+    var add = el("div", "add"); add.style.width = (r[3] / maxLines * 100) + "%";
+    var del = el("div", "del"); del.style.width = (r[4] / maxLines * 100) + "%";
+    bar.appendChild(add); bar.appendChild(del);
+    box.appendChild(bar);
+    box.appendChild(el("div", "counts", "+" + r[3] + " / -" + r[4] + " lines, file risk " + r[5] + " of 100"));
+    filesBox.appendChild(box);
+  });
+
+  var sigBox = document.getElementById("signals");
+  sigBox.textContent = "";
+  if (p.signals.length === 0) {
+    sigBox.appendChild(el("p", "muted", "No risk signals. This is what a clean change looks like."));
+  }
+  p.signals.forEach(function (s) {
+    var row = el("div", "signal");
+    row.appendChild(el("span", "pill sev sev-" + s[0], s[0]));
+    var body = el("div");
+    body.appendChild(el("code", null, s[1]));
+    body.appendChild(document.createTextNode(" (" + s[2] + "): " + s[3]));
+    row.appendChild(body);
+    sigBox.appendChild(row);
+  });
+
+  var revBox = document.getElementById("reviewers");
+  revBox.textContent = "";
+  p.reviewers.forEach(function (r) {
+    var chip = el("span", "chip");
+    chip.appendChild(el("b", null, r[0]));
+    chip.appendChild(document.createTextNode(" " + r[1] + (r[1] === 1 ? " file" : " files")));
+    revBox.appendChild(chip);
+  });
+  document.getElementById("tests").textContent = p.tests;
+
+  var logBox = document.getElementById("changelog");
+  logBox.textContent = "";
+  p.changelog.forEach(function (section) {
+    logBox.appendChild(el("strong", null, section[0]));
+    var list = el("ul");
+    section[1].forEach(function (item) { list.appendChild(el("li", null, item)); });
+    logBox.appendChild(list);
+  });
+
+  document.querySelectorAll("[data-preset]").forEach(function (btn) {
+    btn.setAttribute("aria-pressed", btn.getAttribute("data-preset") === name ? "true" : "false");
+  });
+}
+
+document.querySelectorAll("[data-preset]").forEach(function (btn) {
+  btn.addEventListener("click", function () { render(btn.getAttribute("data-preset")); });
+});
+render("risky");
+
+document.getElementById("analyze").addEventListener("click", function () {
+  var text = document.getElementById("diff-input").value;
+  var out = document.getElementById("paste-result");
+  if (!text.trim()) {
+    out.textContent = "Paste a unified diff first, then analyze.";
+    return;
+  }
+  var files = 0, adds = 0, dels = 0, flags = [];
+  var patterns = [
+    [/drop\s+(table|column)/i, "destructive SQL"],
+    [/(api[_-]?key|secret|password|token)\s*[:=]\s*["'][^"']{8,}["']/i, "possible hardcoded secret"],
+    [/\b(md5|sha1)\b/i, "weak crypto"],
+    [/write-all|chmod\s+777|0\.0\.0\.0\/0/i, "broad permission"],
+    [/Binary files .* differ/, "binary change"],
+    [/rename from /, "rename"]
+  ];
+  text.split("\n").forEach(function (line) {
+    if (line.indexOf("diff --git ") === 0) files++;
+    else if (line.charAt(0) === "+" && line.indexOf("+++") !== 0) {
+      adds++;
+      patterns.forEach(function (pair) {
+        if (pair[0].test(line) && flags.indexOf(pair[1]) < 0) flags.push(pair[1]);
+      });
+    } else if (line.charAt(0) === "-" && line.indexOf("---") !== 0) dels++;
+  });
+  if (files === 0) files = (text.match(/^\+\+\+ /gm) || []).length;
+  out.textContent = files + " file(s), +" + adds + " / -" + dels + " lines." +
+    (flags.length ? " Flags: " + flags.join(", ") + "." : " No headline risk patterns found.") +
+    " Run the command line tool for the full scored brief.";
+});
+</script>
+</body>
+</html>

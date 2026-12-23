@@ -1,0 +1,22 @@
+diff --git a/docs/guide.md b/docs/handbook.md
+similarity index 92%
+rename from docs/guide.md
+rename to docs/handbook.md
+index 1111111..2222222 100644
+--- a/docs/guide.md
++++ b/docs/handbook.md
+@@ -1,2 +1,2 @@
+ # Guide
+-Old intro line.
++New intro line.
+diff --git a/assets/logo.png b/assets/logo.png
+index 3333333..4444444 100644
+Binary files a/assets/logo.png and b/assets/logo.png differ
+diff --git a/config/app.yaml b/config/app.yaml
+index 5555555..6666666 100644
+--- a/config/app.yaml
++++ b/config/app.yaml
+@@ -1,2 +1,2 @@
+ server:
+-  debug: false
++  debug: true
