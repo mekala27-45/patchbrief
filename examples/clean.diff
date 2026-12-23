@@ -1,0 +1,29 @@
+diff --git a/internal/billing/invoice.go b/internal/billing/invoice.go
+index 1111111..2222222 100644
+--- a/internal/billing/invoice.go
++++ b/internal/billing/invoice.go
+@@ -1 +1,9 @@
+ package billing
++// Total returns the sum of line item amounts in cents.
++func Total(items []int) int {
++	sum := 0
++	for _, v := range items {
++		sum += v
++	}
++	return sum
++}
+diff --git a/internal/billing/invoice_test.go b/internal/billing/invoice_test.go
+new file mode 100644
+index 0000000..3333333
+--- /dev/null
++++ b/internal/billing/invoice_test.go
+@@ -0,0 +1,9 @@
++package billing
++
++import "testing"
++
++func TestTotal(t *testing.T) {
++	if Total([]int{100, 250}) != 350 {
++		t.Fatal("unexpected total")
++	}
++}

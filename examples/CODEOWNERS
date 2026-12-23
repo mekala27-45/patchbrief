@@ -1,0 +1,7 @@
+# Default owner for everything.
+* @ajay
+/db/migrations/ @data-team
+/internal/auth/ @security-team
+/api/ @api-team
+*.md @docs-team
+.github/ @platform-team

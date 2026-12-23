@@ -1,0 +1,51 @@
+diff --git a/db/migrations/0042_drop_legacy.sql b/db/migrations/0042_drop_legacy.sql
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/db/migrations/0042_drop_legacy.sql
+@@ -0,0 +1,3 @@
++DROP TABLE legacy_sessions;
++ALTER TABLE users DROP COLUMN password_hint;
++CREATE INDEX idx_users_email ON users (email);
+diff --git a/internal/auth/session.go b/internal/auth/session.go
+index 2222222..3333333 100644
+--- a/internal/auth/session.go
++++ b/internal/auth/session.go
+@@ -1,5 +1,7 @@
+ package auth
+ 
+-func ValidateToken(token string) bool {
+-	return token != ""
+-}
++func validateToken(token string) bool {
++	sum := md5.Sum([]byte(token))
++	return len(sum) > 0
++}
++const apiKey = "demo-placeholder-value"
+diff --git a/api/routes.go b/api/routes.go
+index 4444444..5555555 100644
+--- a/api/routes.go
++++ b/api/routes.go
+@@ -10,3 +10,3 @@
+ func Register(mux *http.ServeMux) {
+-	mux.HandleFunc("/v1/users", listUsers)
++	mux.HandleFunc("/v2/users", listUsersV2)
+ }
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 6666666..7777777 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -5,3 +5,4 @@
+ jobs:
+   test:
+-    runs-on: ubuntu-latest
++    runs-on: ubuntu-latest
++    permissions: write-all
+diff --git a/go.mod b/go.mod
+index 8888888..9999999 100644
+--- a/go.mod
++++ b/go.mod
+@@ -1,2 +1,2 @@
+ module example.com/app
+-require example.com/lib v1.2.0
++require example.com/lib v2.0.0
